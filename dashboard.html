@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard – DevMate AI</title>
+
+  <style>
+    /* ====== BASIC RESET ====== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: #f9fafb;
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ====== TOPBAR ====== */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #111827;
+    }
+
+    .logo span {
+      color: #22c55e;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+
+    .user-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      max-width: 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-sm {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover {
+      background: #f3f4f6;
+    }
+
+    /* ====== LAYOUT PAGE ====== */
+    .page {
+      flex: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 28px;
+    }
+
+    /* ====== HEADER DASHBOARD ====== */
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .page-header h1 {
+      font-size: 1.6rem;
+      margin: 0;
+    }
+
+    .page-header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+      color: #047857;
+    }
+
+    /* ====== OVERVIEW STAT CARDS ====== */
+    .overview-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+      margin-bottom: 16px;
+    }
+
+    .overview-card {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.82rem;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .overview-label {
+      color: #6b7280;
+    }
+
+    .overview-value {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .overview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #bbf7d0;
+      width: fit-content;
+    }
+
+    /* ====== GRID KONTEN UTAMA ====== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr);
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    /* ====== GENERIC CARD ====== */
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      padding: 14px 16px 14px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .card-caption {
+      font-size: 0.78rem;
+      color: #9ca3af;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #4b5563;
+    }
+
+    /* ====== TOPIC CARDS ====== */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .topic-card {
+      background: #f9fafb;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      transition: transform 0.12s ease, box-shadow 0.12s ease,
+        border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-2px);
+      background: #ffffff;
+      border-color: #d1d5db;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+    }
+
+    .topic-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .topic-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topic-icon {
+      font-size: 1rem;
+    }
+
+    .topic-title {
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .topic-badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      white-space: nowrap;
+    }
+
+    .topic-desc {
+      color: #6b7280;
+      line-height: 1.4;
+    }
+
+    .topic-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      background: #111827;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #020617;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #f3f4f6;
+    }
+
+    /* ====== RIGHT SIDE CARD (Panduan & Debugging) ====== */
+    .info-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      background: #eef2ff;
+      color: #3730a3;
+      margin-bottom: 8px;
+    }
+
+    .small-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: #111827;
+    }
+
+    .small-text {
+      font-size: 0.84rem;
+      color: #4b5563;
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+    }
+
+    .list {
+      list-style: none;
+      padding-left: 18px;
+      margin: 0 0 0.5rem;
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+
+    .list li {
+      margin-bottom: 4px;
+      position: relative;
+    }
+
+    .list li::before {
+      content: "•";
+      position: absolute;
+      left: -12px;
+      color: #16a34a;
+    }
+
+    .debug-card {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #e5e7eb;
+      font-size: 0.85rem;
+    }
+
+    .debug-card button {
+      margin-top: 6px;
+    }
+
+    /* ====== FOOTER ====== */
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #6b7280;
+      padding: 8px 12px;
+      border-top: 1px solid #e5e7eb;
+      background: #ffffff;
+    }
+
+    /* ====== ALERT AREA ====== */
+    .alert {
+      margin-top: 0.5rem;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+
+    .alert-error {
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      color: #b91c1c;
+    }
+
+    .alert-info {
+      background: rgba(191, 219, 254, 0.4);
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    /* ====== RESPONSIVE (TABLET & MOBILE) ====== */
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .overview-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .overview-row {
+        grid-template-columns: 1fr;
+      }
+
+      .overview-card {
+        border-left: 3px solid #22c55e;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding-inline: 14px;
+      }
+
+      .page {
+        padding: 18px 14px 22px;
+      }
+
+      .page-header h1 {
+        font-size: 1.4rem;
+      }
+
+      .card {
+        padding: 12px 12px 12px;
+      }
+
+      .topics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topic-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
+      .topic-badge {
+        align-self: flex-start;
+      }
+
+      .topic-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .topic-actions .btn-primary,
+      .topic-actions .btn-secondary {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .page-header p {
+        font-size: 0.82rem;
+      }
+
+      .card h2 {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="logo">DevMate <span>AI</span></div>
+    <div class="topbar-right">
+      <div class="user-chip" id="user-chip">Siswa SMK</div>
+      <button class="btn-sm" id="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- HEADER -->
+    <div class="page-header">
+      <h1>Dashboard Belajar</h1>
+      <p id="welcome-text">
+        Selamat datang di DevMate. Pilih topik untuk mulai belajar atau latihan.
+      </p>
+      <div class="pill-row">
+        <span class="pill">Mode: AI + materi offline</span>
+        <span class="pill">Fokus: SMK PPLG / RPL</span>
+      </div>
+    </div>
+
+    <!-- RINGKASAN CEPAT -->
+    <section class="overview-row">
+      <div class="overview-card">
+        <div class="overview-label">Mode belajar</div>
+        <div class="overview-value">AI + Offline</div>
+        <div class="overview-badge">Stabil untuk demo hackathon</div>
+      </div>
+      <div class="overview-card">
+        <div class="overview-label">Topik tersedia</div>
+        <div class="overview-value" id="topics-count">5 topik</div>
+        <div class="overview-badge">Dasar pemrograman SMK</div>
+      </div>
+      <div class="overview-card">
+        <div class="overview-label">Status AI</div>
+        <div class="overview-value">Terhubung ke OpenRouter</div>
+        <div class="overview-badge">Fallback materi lokal siap</div>
+      </div>
+    </section>
+
+    <!-- KONTEN UTAMA -->
+    <div class="grid-2">
+      <!-- KIRI: PILIHAN TOPIK -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Topik Pemrograman</h2>
+          <span class="card-caption">Pilih topik, lalu mulai belajar atau latihan.</span>
+        </div>
+
+        <p>
+          Mulai dari dasar dulu: pahami konsep bersama AI, lalu uji pemahaman melalui latihan soal.
+        </p>
+
+        <div id="topics-alert" style="display:none;"></div>
+
+        <div class="topics-grid" id="topics-grid">
+          <!-- diisi dari JavaScript -->
+        </div>
+      </section>
+
+      <!-- KANAN: RINGKASAN & DEBUGGING -->
+      <section class="card">
+        <div class="info-badge">
+          <span>⚙️</span>
+          <span>Terintegrasi AI OpenRouter</span>
+        </div>
+        <h2 class="small-title">Alur belajar DevMate</h2>
+        <p class="small-text">
+          1) Pilih topik di sebelah kiri, 2) pelajari konsep dengan AI,
+          3) kerjakan latihan, 4) kalau ada error, gunakan halaman debugging.
+        </p>
+
+        <ul class="list">
+          <li>Penjelasan materi dasar (if–else, looping, array, OOP, database)</li>
+          <li>Latihan soal pilihan ganda dengan skor per topik</li>
+          <li>Debugging kode dengan AI dan rule-based lokal jika API bermasalah</li>
+        </ul>
+
+        <div class="debug-card">
+          <h3 class="small-title">Sedang mengerjakan tugas & error?</h3>
+          <p class="small-text">
+            Buka halaman debugging, tempelkan kode dan pesan error-mu.
+            DevMate akan membantu menjelaskan penyebab error dan langkah perbaikan.
+          </p>
+          <button class="btn-secondary" id="go-debug">
+            Buka halaman debugging kode
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    DevMate AI • Hackathon SMK 2025 • Dibuat untuk siswa SMK PPLG/RPL
+  </footer>
+
+  <script>
+    const API_BASE = "http://localhost/devmate/api";
+
+    // ====== CEK LOGIN / USER ======
+    const userChip = document.getElementById("user-chip");
+    const welcomeText = document.getElementById("welcome-text");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    function loadUserFromStorage() {
+      const raw = localStorage.getItem("devmate_user");
+      if (!raw) {
+        window.location.href = "login.html";
+        return null;
+      }
+      try {
+        const user = JSON.parse(raw);
+        if (userChip) {
+          userChip.textContent = user.name || user.email || "Siswa SMK";
+        }
+        if (welcomeText) {
+          welcomeText.textContent =
+            "Halo, " +
+            (user.name || user.email || "Siswa") +
+            ". Pilih topik untuk mulai belajar.";
+        }
+        return user;
+      } catch (e) {
+        console.warn("Gagal parse devmate_user:", e);
+        window.location.href = "login.html";
+        return null;
+      }
+    }
+
+    const currentUser = loadUserFromStorage();
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        localStorage.removeItem("devmate_user");
+        localStorage.removeItem("devmate_current_topic");
+        window.location.href = "login.html";
+      });
+    }
+
+    // ====== DATA TOPIK FALLBACK (kalau API gagal) ======
+    const fallbackTopics = [
+      {
+        code: "if_else",
+        title: "Percabangan If–Else",
+        level: "Dasar",
+        description: "Belajar cara membuat program yang bisa mengambil keputusan."
+      },
+      {
+        code: "looping",
+        title: "Perulangan (Looping)",
+        level: "Dasar",
+        description: "Mengulang blok kode berkali-kali tanpa copy-paste."
+      },
+      {
+        code: "array",
+        title: "Array",
+        level: "Menengah",
+        description: "Menyimpan banyak data dalam satu variabel."
+      },
+      {
+        code: "oop",
+        title: "OOP Dasar",
+        level: "Menengah",
+        description: "Pengenalan class, object, dan cara memodelkan dunia nyata."
+      },
+      {
+        code: "database",
+        title: "Basis Data & CRUD",
+        level: "Dasar",
+        description: "Menyimpan data secara terstruktur dan operasi CRUD."
+      }
+    ];
+
+    const topicsGrid = document.getElementById("topics-grid");
+    const topicsAlert = document.getElementById("topics-alert");
+    const topicsCount = document.getElementById("topics-count");
+
+    const topicIcons = {
+      if_else: "🔀",
+      looping: "🔁",
+      array: "📚",
+      oop: "🧱",
+      database: "🗄️"
+    };
+
+    function showTopicsAlert(message, type = "error") {
+      if (!topicsAlert) return;
+      topicsAlert.style.display = "block";
+      topicsAlert.className = "alert " + (type === "info" ? "alert-info" : "alert-error");
+      topicsAlert.textContent = message;
+    }
+
+    function updateTopicsCount(count) {
+      if (!topicsCount) return;
+      topicsCount.textContent = count + " topik";
+    }
+
+    function renderTopics(topics) {
+      topicsGrid.innerHTML = "";
+      updateTopicsCount(topics.length);
+
+      topics.forEach((t) => {
+        const card = document.createElement("div");
+        card.className = "topic-card";
+
+        const header = document.createElement("div");
+        header.className = "topic-header";
+
+        const titleRow = document.createElement("div");
+        titleRow.className = "topic-title-row";
+
+        const iconEl = document.createElement("span");
+        iconEl.className = "topic-icon";
+        const iconKey = t.code && topicIcons[t.code] ? t.code : null;
+        iconEl.textContent = iconKey ? topicIcons[iconKey] : "💻";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "topic-title";
+        titleEl.textContent = t.title;
+
+        titleRow.appendChild(iconEl);
+        titleRow.appendChild(titleEl);
+
+        const badge = document.createElement("div");
+        badge.className = "topic-badge";
+        badge.textContent = t.level || "Level";
+
+        header.appendChild(titleRow);
+        header.appendChild(badge);
+
+        const desc = document.createElement("div");
+        desc.className = "topic-desc";
+        desc.textContent = t.description || "";
+
+        const actions = document.createElement("div");
+        actions.className = "topic-actions";
+
+        const learnBtn = document.createElement("button");
+        learnBtn.className = "btn-primary";
+        learnBtn.textContent = "Belajar topik ini";
+        learnBtn.addEventListener("click", () => {
+          const payload = {
+            code: t.code,
+            title: t.title,
+            id: t.id || null
+          };
+          localStorage.setItem("devmate_current_topic", JSON.stringify(payload));
+          window.location.href = "belajar.html";
+        });
+
+        const quizBtn = document.createElement("button");
+        quizBtn.className = "btn-secondary";
+        quizBtn.textContent = "Latihan soal";
+        quizBtn.addEventListener("click", () => {
+          const payload = {
+            code: t.code,
+            title: t.title,
+            id: t.id || null
+          };
+          localStorage.setItem("devmate_current_topic", JSON.stringify(payload));
+          window.location.href = "latihan.html";
+        });
+
+        actions.appendChild(learnBtn);
+        actions.appendChild(quizBtn);
+
+        card.appendChild(header);
+        card.appendChild(desc);
+        card.appendChild(actions);
+
+        topicsGrid.appendChild(card);
+      });
+    }
+
+    async function loadTopicsFromAPI() {
+      try {
+        const res = await fetch(`${API_BASE}/topics.php`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        console.log("Topics API:", data);
+
+        if (data.success === false || !Array.isArray(data.topics) || data.topics.length === 0) {
+          showTopicsAlert("Topik dari server kosong, menggunakan topik bawaan.", "info");
+          renderTopics(fallbackTopics);
+        } else {
+          const mapped = data.topics.map((t) => ({
+            id: t.id,
+            code: t.code || t.topic_code || t.slug || "if_else",
+            title: t.title || t.name || "Topik",
+            level: t.level || "Level",
+            description: t.description || ""
+          }));
+          renderTopics(mapped);
+        }
+      } catch (err) {
+        console.error("Gagal load topics dari API:", err);
+        showTopicsAlert("Gagal memuat topik dari server, menggunakan topik bawaan.", "info");
+        renderTopics(fallbackTopics);
+      }
+    }
+
+    loadTopicsFromAPI();
+
+    const goDebugBtn = document.getElementById("go-debug");
+    if (goDebugBtn) {
+      goDebugBtn.addEventListener("click", () => {
+        window.location.href = "debugging.html";
+      });
+    }
+  </script>
+</body>
+</html>
